@@ -244,11 +244,7 @@ export function createTokenDictionary(options: Options): TokenDictionary {
       byCategory.set(category, new Map())
     }
 
-    const value = negative
-      ? token.extensions.conditions
-        ? token.originalValue
-        : token.value
-      : cssVar!.ref
+    const value = negative ? token.value : cssVar!.ref
 
     byCategory.get(category)!.set(prop, value)
     flatMap.set([category, prop].join("."), value)
@@ -520,9 +516,10 @@ function filterBaseCondition(path: string[]) {
 }
 
 function getConditionalTokens(token: Token) {
-  if (!token.extensions.conditions) return
+  const { conditions, negative } = token.extensions
+  // a negative token points to the css var, which already has the conditions
+  if (!conditions || negative) return
 
-  const { conditions } = token.extensions
   const tokens: Token[] = []
 
   walkObject(conditions, (value, path) => {

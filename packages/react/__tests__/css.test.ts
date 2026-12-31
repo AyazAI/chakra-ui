@@ -1,3 +1,4 @@
+import { createSystem, defaultConfig } from "../src"
 import { defaultSystem } from "../src"
 
 const { css } = defaultSystem
@@ -104,6 +105,35 @@ describe("css", () => {
         "marginTop": "calc(var(--chakra-spacing-3) * -1)",
       }
     `)
+  })
+
+  test("handles negative semantic spacing tokens", () => {
+    const sys = createSystem(defaultConfig, {
+      theme: {
+        semanticTokens: {
+          spacing: {
+            gutter: { value: "{spacing.4}" },
+            page: { value: { base: "{spacing.4}", md: "2.5rem" } },
+          },
+        },
+      },
+    })
+
+    expect(sys.css({ mx: "-gutter", mt: "-page", spaceY: "-page" })).toEqual({
+      marginInline: "calc(var(--chakra-spacing-gutter) * -1)",
+      marginTop: "calc(var(--chakra-spacing-page) * -1)",
+      "& > :not(style, [hidden]) ~ :not(style, [hidden])": {
+        "--space-y-reverse": "0",
+        marginTop:
+          "calc(calc(var(--chakra-spacing-page) * -1) * calc(1 - var(--space-y-reverse)))",
+        marginBottom:
+          "calc(calc(var(--chakra-spacing-page) * -1) * var(--space-y-reverse))",
+      },
+    })
+    expect(sys.token("spacing.-page")).toBe(
+      "calc(var(--chakra-spacing-page) * -1)",
+    )
+    expect(sys.token("spacing.page")).toBe("var(--chakra-spacing-page)")
   })
 
   test("skip breakpoints", () => {

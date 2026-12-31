@@ -286,9 +286,9 @@ function getTokenMap(tokens: TokenDictionary) {
     const token = tokens.getByName(name)
     if (!token?.extensions.cssVar) continue
 
-    const { cssVar, virtual, conditions } = token.extensions
+    const { cssVar, virtual, conditions, negative } = token.extensions
     const isSemantic = !!conditions || virtual
-    const value = isSemantic ? cssVar.ref : token.value
+    const value = isSemantic && !negative ? cssVar.ref : token.value
     map.set(name, { value, variable: cssVar.ref })
   }
 
